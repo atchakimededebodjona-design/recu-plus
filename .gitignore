@@ -1,0 +1,40 @@
+# Dépendances (hoistées à la racine par les workspaces npm)
+node_modules/
+**/node_modules/
+
+# Variables d'environnement
+.env
+.env.local
+.env.test
+**/.env
+**/.env.local
+**/.env.test
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+apps/web/build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Tests / couverture
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code (config locale de la machine)
+.claude/settings.local.json
+
+# Divers
+*.pem
+*.tsbuildinfo
