@@ -8,16 +8,27 @@ import { useAuth } from '../../../contexts/AuthContext';
 export default function RegisterPage() {
   const { register } = useAuth();
   const router = useRouter();
-  const [form, setForm] = useState({ full_name: '', company_name: '', email: '', password: '' });
+  const [form, setForm] = useState({ full_name: '', company_name: '', email: '', password: '', confirm_password: '' });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // true dès que la confirmation est saisie et diffère du mot de passe.
+  const passwordsMismatch = form.confirm_password.length > 0 && form.password !== form.confirm_password;
 
   const submit = async (e) => {
     e.preventDefault();
     setError(null);
+
+    if (form.password !== form.confirm_password) {
+      setError('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+
     setLoading(true);
     try {
-      await register(form);
+      // On n'envoie pas confirm_password à l'API.
+      const { confirm_password, ...payload } = form;
+      await register(payload);
       router.push('/dashboard');
     } catch (err) {
       const details = err.response?.data?.details?.[0]?.message;
@@ -50,8 +61,32 @@ export default function RegisterPage() {
           <label htmlFor="password">Mot de passe (min. 8 caractères)</label>
           <input id="password" type="password" className="input" value={form.password} onChange={set('password')} required minLength={8} />
         </div>
+        <div className="field">
+          <label htmlFor="confirm_password">Confirmer le mot de passe</label>
+          <input
+            id="confirm_password"
+            type="password"
+            className="input"
+            value={form.confirm_password}
+            onChange={set('confirm_password')}
+            required
+            minLength={8}
+            aria-invalid={passwordsMismatch}
+            style={passwordsMismatch ? { borderColor: 'var(--danger)' } : undefined}
+          />
+          {passwordsMismatch && (
+            <span style={{ color: 'var(--danger)', fontSize: 13 }}>
+              Les deux mots de passe ne correspondent pas.
+            </span>
+          )}
+        </div>
         {error && <p style={{ color: 'var(--danger)', fontSize: 14 }}>{error}</p>}
-        <button className="btn" type="submit" disabled={loading} style={{ width: '100%', justifyContent: 'center' }}>
+        <button
+          className="btn"
+          type="submit"
+          disabled={loading || passwordsMismatch}
+          style={{ width: '100%', justifyContent: 'center' }}
+        >
           {loading ? 'Création…' : 'Créer mon compte'}
         </button>
       </form>
